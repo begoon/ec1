@@ -1,12 +1,12 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { assembleWithMap } from "./ec1assembler";
 import { hex } from "./ec1isa";
 
 export { assemble } from "./ec1assembler";
 
-if (import.meta.main) {
+export function main(args: string[], command = "bun ec1asm.ts") {
   try {
-    const usage = "usage: bun ec1asm.ts source.asm [output.hex] [--with support.asm] [--map]";
-    const args = Bun.argv.slice(2);
+    const usage = `usage: ${command} source.asm [output.hex] [--with support.asm] [--map]`;
     const paths: string[] = [];
     let supportPath: string | undefined;
     let showMap = false;
@@ -22,9 +22,9 @@ if (import.meta.main) {
     const [source, output, ...extra] = paths;
     if (!source || extra.length) throw new Error(usage);
     const target = output ?? (source.endsWith(".asm") ? source.slice(0, -4) + ".hex" : source + ".hex");
-    const support = supportPath ? await Bun.file(supportPath).text() : undefined;
-    const { image, symbols } = assembleWithMap(await Bun.file(source).text(), support);
-    await Bun.write(target, image);
+    const support = supportPath ? readFileSync(supportPath, "utf8") : undefined;
+    const { image, symbols } = assembleWithMap(readFileSync(source, "utf8"), support);
+    writeFileSync(target, image);
     if (showMap) {
       for (const { kind, name, address } of symbols) console.log(`${hex(address, 4)} ${kind} ${name}`);
     }
@@ -33,3 +33,5 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+
+if (import.meta.main) main(process.argv.slice(2));

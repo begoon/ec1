@@ -65,3 +65,24 @@ install-vsix package="":
         package=$(bun -e 'import manifest from "./vscode-ec1/package.json"; console.log(`${manifest.name}-${manifest.version}.vsix`)')
     fi
     code --install-extension "$package"
+
+# Bundle the npm packages @ec-1/asm and @ec-1/sim into packages/*/dist.
+build-packages:
+    cd packages/asm && bun run build
+    cd packages/sim && bun run build
+
+# Bump both npm packages to the next patch version, tag it and push; the
+# publish workflow then releases them through npm trusted publishing.
+release: test build-packages
+    #!/usr/bin/env sh
+    set -eu
+    test "$(git branch --show-current)" = main || { echo "release from main" >&2; exit 1; }
+    git diff --quiet && git diff --cached --quiet || { echo "commit or stash changes first" >&2; exit 1; }
+    git pull --ff-only
+    (cd packages/asm && npm version patch --no-git-tag-version >/dev/null)
+    (cd packages/sim && npm version patch --no-git-tag-version >/dev/null)
+    version=$(node -p 'require("./packages/asm/package.json").version')
+    test "$version" = "$(node -p 'require("./packages/sim/package.json").version')" || { echo "package versions differ" >&2; exit 1; }
+    git commit -qam "chore: release $version to npm"
+    git tag "v$version"
+    git push origin main "v$version"

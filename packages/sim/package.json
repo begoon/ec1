@@ -1,0 +1,35 @@
+{
+  "name": "@ec-1/sim",
+  "version": "0.1.0",
+  "description": "Simulator for the EC-1, the Educational Computer from Wetherell’s Etudes for Programmers",
+  "type": "module",
+  "bin": {
+    "ec1-sim": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun build cli.ts --target node --outdir dist --banner '#!/usr/bin/env node'",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ec-1",
+    "ec1",
+    "simulator",
+    "education"
+  ],
+  "homepage": "https://demin.ws/ec1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/begoon/ec1.git",
+    "directory": "packages/sim"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

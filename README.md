@@ -4,7 +4,7 @@ A TypeScript assembler and simulator for the Educational Computer, Model 1 from 
 
 ## Quick start
 
-Install [Bun](https://bun.sh/). The assembler, simulator, and tests use Bun’s built-in APIs. Install [just](https://just.systems/) to use the recipes below.
+Install [Bun](https://bun.sh/) to run the assembler, simulator, and tests from source. Install [just](https://just.systems/) to use the recipes below.
 
 ```sh
 just demo
@@ -19,6 +19,17 @@ printf '4 5\n' | bun ec1sim.ts examples/sum.hex
 ```
 
 The program prints `9` followed by a blank and a newline. The assembler writes beside the source by default. Pass an explicit output path as its second argument to put the image elsewhere.
+
+## Run with npx
+
+The assembler and simulator are published to npm as [@ec-1/asm](https://www.npmjs.com/package/@ec-1/asm) and [@ec-1/sim](https://www.npmjs.com/package/@ec-1/sim). They need Node 18 or later, not Bun.
+
+```sh
+npx @ec-1/asm examples/sum.asm
+printf '4 5\n' | npx @ec-1/sim examples/sum.hex
+```
+
+Both take the same arguments and options as `ec1asm.ts` and `ec1sim.ts`.
 
 ## Common commands
 
@@ -75,6 +86,23 @@ code --install-extension ./ec1-assembly-0.1.1.vsix
 ```
 
 If another extension claims `.asm`, select **EC-1 Assembly** in the VS Code language picker or use the `.ec1.asm` suffix. Building the package with `just vsix` requires Node.js 22 or newer and `npx`. To place the result elsewhere, use `just vsix /tmp/ec1-packages`.
+
+## Publishing
+
+`just release` bumps both npm packages to the next patch version, commits, tags `vX.Y.Z` and pushes. The **publish** workflow then tests and publishes `@ec-1/asm` and `@ec-1/sim` with npm trusted publishing, so the repository holds no npm token. `just build-packages` builds the bundles locally under `packages/*/dist`.
+
+One-time setup, for each package:
+
+1. Create a GitHub environment named `npm` in the repository settings.
+2. Publish the first version by hand, because npm adds a trusted publisher only to a package that exists: `cd packages/asm && npm publish --access public`, then the same in `packages/sim`.
+3. Add the trusted publisher:
+
+   ```sh
+   npm trust github @ec-1/asm --file publish.yml --repository begoon/ec1 --environment npm --allow-publish
+   npm trust github @ec-1/sim --file publish.yml --repository begoon/ec1 --environment npm --allow-publish
+   ```
+
+4. Optionally, set each package on npmjs.com to disallow publishing with tokens.
 
 ## Reference
 

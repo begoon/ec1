@@ -1,13 +1,13 @@
-import { readSync, writeSync } from "node:fs";
+import { readFileSync, readSync, writeSync } from "node:fs";
 import { readImage } from "./ec1hex";
 import { Machine } from "./ec1machine";
 
 export { Machine } from "./ec1machine";
 
-if (import.meta.main) {
+export function main(args: string[], command = "bun ec1sim.ts") {
   try {
-    const [path, ...options] = Bun.argv.slice(2);
-    if (!path || path.startsWith("--")) throw new Error("usage: bun ec1sim.ts program.hex [--trace] [--max-steps=N]");
+    const [path, ...options] = args;
+    if (!path || path.startsWith("--")) throw new Error(`usage: ${command} program.hex [--trace] [--max-steps=N]`);
     let trace = false;
     let maxSteps = Infinity;
     for (const option of options) {
@@ -21,7 +21,7 @@ if (import.meta.main) {
     const input = new Uint8Array(4096);
     let cursor = 0;
     let length = 0;
-    const machine = new Machine(readImage(await Bun.file(path).text(), diagnostic), {
+    const machine = new Machine(readImage(readFileSync(path, "utf8"), diagnostic), {
       trace,
       maxSteps,
       diagnostic,
@@ -42,3 +42,5 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+
+if (import.meta.main) main(process.argv.slice(2));
