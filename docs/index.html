@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf1f4">
+  <title>EC-1 Playground</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23edf1f4' stroke='%23508673' stroke-width='2'/%3E%3Cpath d='M14 11H8v10h6m-6-5h5m5-2 3-3v10m-3 0h6' fill='none' stroke='%23157050' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    try {
+      if (localStorage.getItem("ec1-playground.theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="identity"><span class="mark" aria-hidden="true">E1</span><h1>EC-1 Playground</h1></div>
+    <div class="actions">
+      <label for="examples" class="sr-only">Examples</label>
+      <select id="examples">
+        <option value="">Load example…</option>
+        <option value="pythagoras">Pythagoras</option>
+        <option value="sum">Integer sum</option>
+        <option value="echo">Character echo</option>
+        <option value="sieve">Prime sieve</option>
+      </select>
+      <button id="run" class="primary" disabled><span aria-hidden="true">▶</span> Run <kbd>⌘/Ctrl ↵</kbd></button>
+      <button id="theme" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="panel source" aria-labelledby="source-title">
+      <header class="panel-header"><h2 id="source-title">Source</h2><span id="save-status" class="secondary" role="status"></span></header>
+      <div class="tabstrip">
+        <div id="tabs" class="tabs" role="tablist" aria-label="Source files"></div>
+        <button id="add-tab" class="add-tab" aria-label="New source tab" title="New source tab">+</button>
+      </div>
+      <label class="file-name" for="file-name">Name <input id="file-name" type="text" autocomplete="off" spellcheck="false"></label>
+      <div class="editor" id="source-panel" role="tabpanel">
+        <div class="gutter" aria-hidden="true"><div id="line-numbers"></div></div>
+        <div class="code-area">
+          <div class="code-layer" aria-hidden="true"><div id="highlight"></div></div>
+          <textarea id="source" aria-label="Assembly source" aria-describedby="diagnostic" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        </div>
+      </div>
+      <div class="editor-status">
+        <span id="diagnostic" role="status"></span>
+        <button id="jump-error" type="button" hidden>Go to error</button>
+        <span id="cursor" class="secondary">Ln 1, Col 1</span>
+      </div>
+    </section>
+    <div class="right">
+      <section class="panel memory-panel" aria-labelledby="memory-title">
+        <header class="panel-header memory-header">
+          <div class="memory-heading">
+            <h2 id="memory-title">Memory</h2>
+            <dl class="cpu-registers" aria-label="Special CPU registers">
+              <div><dt title="Instruction Location Counter">ILC</dt><dd id="ilc-value">—</dd></div>
+              <div>
+                <dt title="Condition Code Register">CCR</dt>
+                <dd>
+                  <span id="ccr-value">—</span>
+                  <span id="ccr-flags" role="img" aria-label="Condition flags unavailable">
+                    <span title="Overflow">O</span><span title="Greater">G</span><span title="Less">L</span><span title="Equal">E</span>
+                  </span>
+                </dd>
+              </div>
+            </dl>
+            <span id="memory-register" class="register-preview"></span>
+          </div>
+          <form id="memory-jump">
+            <label class="follow"><input id="follow" type="checkbox" autocomplete="off"> Follow</label>
+            <label for="address" class="sr-only">Hex address</label>
+            <input id="address" inputmode="text" spellcheck="false" autocomplete="off" placeholder="0040" size="4" maxlength="6">
+            <button>Go</button>
+          </form>
+        </header>
+        <div class="memory-grid">
+          <div class="memory-row memory-head" aria-hidden="true"><span>ADDR</span><span>00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F</span><span>CHARACTERS</span></div>
+          <div id="memory-scroll" tabindex="0" aria-label="Memory dump, 16 bytes per row"><div id="memory-rows"></div></div>
+        </div>
+        <footer class="memory-status">
+          <div class="memory-state-group">
+            <span id="memory-state">Assembled image</span>
+            <button id="reset-memory" type="button" hidden>Reset</button>
+          </div>
+          <button id="show-registers" type="button" title="Jump to R0–R15 at 0000–003F"><span aria-hidden="true"></span> Registers</button>
+          <span>64 KiB</span>
+        </footer>
+      </section>
+      <section class="panel console" aria-labelledby="io-title">
+        <header class="panel-header"><h2 id="io-title">SVC I/O</h2><span id="run-status" class="secondary" role="status">Ready</span></header>
+        <label class="io-label" for="output">Output</label>
+        <pre id="output" tabindex="0" aria-label="Program output" aria-live="polite"></pre>
+        <label class="stdin" for="input"><span>Input</span><textarea id="input" rows="1" spellcheck="false" placeholder="Text or numbers read by SVC"></textarea></label>
+      </section>
+    </div>
+  </main>
+  <dialog id="close-tab-dialog" aria-labelledby="close-tab-title" aria-describedby="close-tab-message">
+    <form method="dialog">
+      <h2 id="close-tab-title">Close tab?</h2>
+      <p id="close-tab-message"></p>
+      <div class="dialog-actions">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="close" class="danger">Close tab</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript>This playground requires JavaScript.</noscript>
+</body>
+</html>

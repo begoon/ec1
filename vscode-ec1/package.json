@@ -1,0 +1,26 @@
+{
+  "name": "ec1-assembly",
+  "displayName": "EC-1 Assembly",
+  "description": "Syntax highlighting for Wetherell's EC-1 assembly language.",
+  "version": "0.1.1",
+  "publisher": "ec1",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ec1",
+        "aliases": ["EC-1 Assembly", "EC-1"],
+        "extensions": [".ec1.asm", ".asm"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ec1",
+        "scopeName": "source.ec1",
+        "path": "./syntaxes/ec1.tmLanguage.json"
+      }
+    ]
+  }
+}

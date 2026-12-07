@@ -1,0 +1,90 @@
+{
+  "name": "EC-1 Assembly",
+  "scopeName": "source.ec1",
+  "patterns": [
+    {
+      "name": "comment.line.asterisk.ec1",
+      "match": "^\\s*\\*.*$"
+    },
+    {
+      "name": "comment.line.semicolon.ec1",
+      "match": ";.*$"
+    },
+    {
+      "name": "string.quoted.single.ec1",
+      "begin": "'",
+      "end": "'|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.ec1",
+          "match": "\\\\(?:u[0-9A-Fa-f]{4}|.)"
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.double.ec1",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.ec1",
+          "match": "\\\\(?:u[0-9A-Fa-f]{4}|.)"
+        }
+      ]
+    },
+    {
+      "name": "entity.name.label.ec1",
+      "match": "(?i)^[ \\t]*[A-Z_][A-Z_0-9]*(?=\\s*:)"
+    },
+    {
+      "name": "keyword.control.directive.ec1",
+      "match": "(?i)(?<![\\w.])\\.(?:ALIGN|ASCII|BYTE|ENTRY|HALF|ORG|REAL|SPACE|WORD)\\b"
+    },
+    {
+      "match": "(?i)(?:^([A-Z_][A-Z_0-9]*)[ \\t]+|^|:)\\s*(DEF|REF|MAP|DSC|DSF|END)(?=\\s|,|;|$)",
+      "captures": {
+        "1": {
+          "name": "entity.name.label.ec1"
+        },
+        "2": {
+          "name": "keyword.control.directive.ec1"
+        }
+      }
+    },
+    {
+      "match": "(?i)(?:^([A-Z_][A-Z_0-9]*)[ \\t]+|^|:)\\s*(A|AC|AI|AND|ANDC|ANDI|ANDR|AR|BAL|BALR|BCR|BCRR|BCS|BCSR|C|CC|CCS|CEIL|CI|CR|D|DC|DI|DR|EX|FA|FAI|FAR|FD|FDI|FDR|FIX|FIXI|FIXR|FLOAT|FLOATI|FLOATR|FLOOR|FM|FMI|FMR|FS|FSI|FSR|L|LA|LC|LI|LM|LN|LNC|LNI|LNR|LR|M|MAX|MC|MCS|MI|MIN|MR|NOT|NOTC|NOTI|NOTR|OR|ORC|ORI|ORR|RD|RDC|RDI|RDR|REM|REMC|REMI|REMR|RFD|RFDI|RFDR|RFS|RFSI|RFSR|RREM|RREMC|RREMI|RREMR|RS|RSC|RSI|RSR|S|SAC|SACC|SACR|SC|SHIFTA|SHIFTC|SHIFTL|SHIFTR|SI|SR|ST|STC|STM|STR|SVC|SWAP|SWAPC|SWAPR|XOR|XORC|XORI|XORR)(?=\\s|,|;|$)",
+      "captures": {
+        "1": {
+          "name": "entity.name.label.ec1"
+        },
+        "2": {
+          "name": "keyword.control.instruction.ec1"
+        }
+      }
+    },
+    {
+      "name": "variable.language.register.ec1",
+      "match": "(?i)\\bR(?:1[0-5]|0X[0-9A-F]|[0-9A-F])\\b"
+    },
+    {
+      "name": "keyword.operator.indirect.ec1",
+      "match": "\\*"
+    },
+    {
+      "name": "constant.numeric.hex.ec1",
+      "match": "(?i)(?<![\\w.])[+-]?0x[0-9A-F]+\\b"
+    },
+    {
+      "name": "constant.numeric.decimal.ec1",
+      "match": "(?i)(?<![\\w.])[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?(?![\\w.])"
+    },
+    {
+      "name": "punctuation.separator.ec1",
+      "match": "[,:]"
+    },
+    {
+      "name": "variable.other.symbol.ec1",
+      "match": "(?i)\\b[A-Z_][A-Z_0-9]*\\b"
+    }
+  ]
+}
