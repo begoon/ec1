@@ -58,7 +58,7 @@ The assembler accepts the listing's `DEF`, `REF`, `MAP`, `DSC`, `DSF`, and `END`
 
 ## Browser playground
 
-[Open the hosted EC-1 playground](https://begoon.github.io/ec1/).
+[Open the hosted EC-1 playground](https://demin.ws/ec1).
 
 ![EC-1 playground with the assembly editor, memory dump, and SVC input and output](assets/ec1.png)
 
