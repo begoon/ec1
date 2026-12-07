@@ -89,20 +89,7 @@ If another extension claims `.asm`, select **EC-1 Assembly** in the VS Code lang
 
 ## Publishing
 
-`just release` bumps both npm packages to the next patch version, commits, tags `vX.Y.Z` and pushes. The **publish** workflow then tests and publishes `@ec-1/asm` and `@ec-1/sim` with npm trusted publishing, so the repository holds no npm token. `just build-packages` builds the bundles locally under `packages/*/dist`.
-
-One-time setup, for each package:
-
-1. Create a GitHub environment named `npm` in the repository settings.
-2. Publish the first version by hand, because npm adds a trusted publisher only to a package that exists: `cd packages/asm && npm publish --access public`, then the same in `packages/sim`.
-3. Add the trusted publisher:
-
-   ```sh
-   npm trust github @ec-1/asm --file publish.yml --repository begoon/ec1 --environment npm --allow-publish
-   npm trust github @ec-1/sim --file publish.yml --repository begoon/ec1 --environment npm --allow-publish
-   ```
-
-4. Optionally, set each package on npmjs.com to disallow publishing with tokens.
+`just release` publishes a patch release of `@ec-1/asm` and `@ec-1/sim` to npm through a tag and npm trusted publishing. [RELEASING.md](RELEASING.md) has the full procedure, other version bumps, what to do when a release fails, and the one-time setup.
 
 ## Reference
 
